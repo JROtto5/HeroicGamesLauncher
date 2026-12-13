@@ -342,3 +342,30 @@ test('lists backups saved in the default folder in the import wizard', async () 
     rmSync(home, { recursive: true, force: true })
   }
 })
+
+test('keeps the import wizard buttons reachable in a short window', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'heroic-e2e-home-'))
+  const { app, page } = await launch(home)
+
+  try {
+    // a 2560x1600 screen at 200% UI scale, minus a desktop panel
+    await app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()[0].setContentSize(1280, 760)
+    })
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.clientHeight))
+      .toBe(760)
+
+    await openImportExport(page)
+    const dialog = await openImportWizard(page)
+
+    for (const name of ['Back', 'Next']) {
+      await expect(dialog.getByRole('button', { name })).toBeInViewport({
+        ratio: 1
+      })
+    }
+  } finally {
+    await app.close()
+    rmSync(home, { recursive: true, force: true })
+  }
+})

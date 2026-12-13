@@ -113,9 +113,14 @@
 }
 
 .ImportExportWizard__body {
-  min-height: 32em;
   width: 100%;
   padding: var(--space-md);
+}
+
+/* Not on __body: that is the dialog's scroll area, and a min-height there
+   pushes the footer out of short windows instead of scrolling the step. */
+.ImportExportWizard__stepContent {
+  min-height: calc(32em - 2 * var(--space-md));
 }
 
 .ImportExportWizard__stepContent.fadeIn {
