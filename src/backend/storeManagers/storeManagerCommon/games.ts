@@ -328,7 +328,11 @@ export async function launchGame(
           name: runner,
           logPrefix: LogPrefix.Backend,
           bin: basename(executable),
-          dir: dirname(executable)
+          // A wrapper given by name (no folder) has to be looked up in PATH
+          dir:
+            basename(executable) === executable
+              ? undefined
+              : dirname(executable)
         },
         {
           env,
